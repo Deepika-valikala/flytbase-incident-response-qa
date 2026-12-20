@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-20T06:47:50.024Z",
+  "sourceReportGeneratedAt": "2026-12-20T06:47:19.935Z",
+  "model": "gemini-3.5-flash-lite",
+  "summary": {
+    "totalScenarios": 4,
+    "passed": 4,
+    "failed": 0,
+    "detectedBugs": 0,
+    "healthyWorkflows": 4,
+    "inconclusive": 0
+  },
+  "analysis": "### Overall System Health Assessment\n\nBased on the provided test execution evidence, the overall system health for the evaluated workflows of the Live Incident Response application is **healthy**. \n\nAll 4 executed scenarios passed successfully with zero failures and zero detected bugs. The validated workflows include:\n1. **close-incident**: Successfully transitions and verifies the closed state of an incident (157 ms).\n2. **duplicate-join**: Properly handles participant deduplication, maintaining a correct count of 1 participant (65 ms).\n3. **incident-workflow**: Successfully executes the end-to-end incident response lifecycle workflow (14,702 ms).\n4. **observation-sync**: Successfully persists observation data (243 ms).\n\n*Note: While these core workflows functioned as expected under the tested conditions, passing results do not guarantee that the entire application is completely bug-free, as testing scope was limited to these specific scenarios.*\n\n---\n\n### Confirmed Defects\n\n*No defects are confirmed.* \n\nAll test scenarios met their expected outcomes, matching actual behavior precisely. Consequently, no defect entries are generated.\n\n---\n\n### Testing Limitations\n\n1. **Limited Scenario Coverage:** The execution evidence only covers 4 distinct scenarios (`close-incident`, `duplicate-join`, `incident-workflow`, and `observation-sync`). Edge cases, error-handling paths, and higher-load conditions were not evaluated in this execution run.\n2. **Unknown Fault Switch States:** The test suite does not document or expose the states of underlying fault injection switches, meaning resilience under degraded network or database conditions remains unmeasured.\n3. **Absence of Performance/Load Metrics:** While execution durations are recorded, they do not simulate concurrent user load, stress, or long-running stability over extended operational periods.\n\n---\n\n### Recommended Next Testing Actions\n\n1. **Expand Test Coverage:** Introduce negative test cases (e.g., unauthorized access, invalid data payloads, network timeouts during observation sync) to validate system robustness.\n2. **Concurrency & Load Testing:** Execute the `duplicate-join` and `incident-workflow` scenarios under concurrent load to test race conditions and synchronization limits.\n3. **Fault Injection Testing:** Enable specific fault switches (if available in the architecture) to observe application behavior during simulated database failures or high-latency network conditions."
+}

@@ -35,7 +35,8 @@ services:
       retries: 12
       start_period: 5s
     restart: unless-stopped
-
+    volumes:
+      - incident_data:/app/backend/data
   simulator:
     build:
       context: .
@@ -83,3 +84,5 @@ services:
       MAP_TERRAIN: ${MAP_TERRAIN:-world}
       CESIUM_ION_TOKEN: ${CESIUM_ION_TOKEN:-}
     restart: unless-stopped
+volumes:
+  incident_data:

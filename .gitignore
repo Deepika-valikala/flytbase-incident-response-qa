@@ -1,5 +1,17 @@
-node_modules
-dist
+node_modules/
+dist/
 .env
+**/.env
 *.log
 .DS_Store
+
+# Runtime incident data
+backend/data/
+
+# Generated QA artifacts
+qa-agent/evidence/
+playwright-report/
+test-results/
+
+# Local editor files
+.vscode/

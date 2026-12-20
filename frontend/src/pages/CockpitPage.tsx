@@ -11,7 +11,7 @@ import { DeviceList } from '../components/DeviceList';
 import { SocketBadge } from '../components/SocketBadge';
 import { TelemetryPanel } from '../components/TelemetryPanel';
 import { VideoTile } from '../components/VideoTile';
-
+import { IncidentPanel } from '../components/IncidentPanel';
 const CesiumMap = lazy(() => import('../components/CesiumMap').then((m) => ({ default: m.CesiumMap })));
 
 export function CockpitPage() {
@@ -40,17 +40,21 @@ export function CockpitPage() {
     <div className="cockpit">
       <header className="cockpit-top">
         <div className="brand">FlytBase Cockpit</div>
-        <div className="top-right">
-          <SocketBadge />
+       <div className="top-right">
+  <SocketBadge />
+  <a className="dashboard-link" href="/qa">
+    QA Monitoring →
+  </a>
           <a className="dashboard-link" href={`${config.apiUrl}/dashboard`} target="_blank" rel="noreferrer">
             Control panel →
           </a>
         </div>
       </header>
       <aside className="cockpit-left">
-        <DeviceList />
-        <TelemetryPanel />
-      </aside>
+  <DeviceList />
+  <TelemetryPanel />
+  <IncidentPanel />
+</aside>
       <main className="cockpit-map">
         <Suspense fallback={<div className="map-loading">Loading map…</div>}>
           <CesiumMap />

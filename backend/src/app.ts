@@ -1,4 +1,6 @@
 import { createServer } from 'node:http';
+import { IncidentRepository } from './incidents/incident.repository.js';
+import { incidentRouter } from './incidents/incident.routes.js';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
@@ -10,6 +12,7 @@ import { SimClient } from './control/sim-client.js';
 import { VideoController } from './control/video.js';
 import { RetainedStore } from './socket/retained.js';
 import { attachSocket } from './socket/server.js';
+import { BugController, type BugName } from './incidents/bug-switches.js';
 
 export interface AppOptions {
   simSharedSecret: string;
@@ -26,6 +29,8 @@ const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
 export function createApp(opts: AppOptions) {
   const app = express();
+  const incidentRepository = new IncidentRepository();
+  const bugController = new BugController();
   const httpServer = createServer(app);
   const retained = new RetainedStore();
   const sim = new SimClient(opts.simUrl);
@@ -92,10 +97,43 @@ export function createApp(opts: AppOptions) {
   });
 
   app.use('/api/control', controlRouter(sim, video, faults));
+  app.use('/api/incidents', incidentRouter(incidentRepository, bugController));
 
+app.get('/api/dev/bugs', (_req, res) => {
+  res.json({ bugs: bugController.getAll() });
+});
+
+app.post('/api/dev/bugs', (req, res) => {
+  const { name, enabled } = req.body ?? {};
+  const validNames: BugName[] = [
+    'duplicate-join',
+    'observation-sync',
+    'close-incident',
+  ];
+
+  if (!validNames.includes(name) || typeof enabled !== 'boolean') {
+    return res.status(400).json({ error: 'Invalid bug name or enabled value' });
+  }
+
+  return res.json({ bugs: bugController.set(name, enabled) });
+});
+
+app.post('/api/dev/bugs/reset', (_req, res) => {
+  res.json({ bugs: bugController.reset() });
+});
   app.get('/dashboard', (_req, res) => res.sendFile(join(publicDir, 'dashboard.html')));
   app.use('/dashboard', express.static(publicDir));
   app.get('/', (_req, res) => res.redirect('/dashboard'));
 
-  return { app, httpServer, io: hub.io, publish: hub.publish, sim, video, retained, faults };
+  return {
+  app,
+  httpServer,
+  io: hub.io,
+  publish: hub.publish,
+  sim,
+  video,
+  retained,
+  faults,
+  incidentRepository,
+};
 }

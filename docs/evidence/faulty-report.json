@@ -1,0 +1,109 @@
+{
+  "project": "Live Incident Response - Agentic QA",
+  "generatedAt": "2026-12-20T06:50:22.327Z",
+  "executionStartedAt": "2026-12-20T06:49:49.278Z",
+  "durationMs": 32466.246999999996,
+  "summary": {
+    "totalScenarios": 4,
+    "passed": 0,
+    "failed": 4,
+    "detectedBugs": 3,
+    "healthyWorkflows": 0,
+    "inconclusive": 1
+  },
+  "results": [
+    {
+      "scenario": "close-incident",
+      "expected": "closed",
+      "actual": "active",
+      "bugDetected": true,
+      "classification": "BUG_DETECTED",
+      "testStatus": "FAILED",
+      "durationMs": 187,
+      "timestamp": "2026-12-20T06:49:50.323Z",
+      "attachments": [
+        {
+          "name": "error-context",
+          "contentType": "text/markdown",
+          "path": "C:\\Users\\User\\flytbase-ahc-swe-qa-hackathon\\qa-agent\\evidence\\test-results\\close-incident-detection-Q-9ec1b--incident-closure-integrity\\error-context.md"
+        },
+        {
+          "name": "trace",
+          "contentType": "application/zip",
+          "path": "C:\\Users\\User\\flytbase-ahc-swe-qa-hackathon\\qa-agent\\evidence\\test-results\\close-incident-detection-Q-9ec1b--incident-closure-integrity\\trace.zip"
+        }
+      ]
+    },
+    {
+      "scenario": "duplicate-join",
+      "expected": "1 participant(s)",
+      "actual": "2 participant(s)",
+      "bugDetected": true,
+      "classification": "BUG_DETECTED",
+      "testStatus": "FAILED",
+      "durationMs": 132,
+      "timestamp": "2026-12-20T06:49:51.344Z",
+      "attachments": [
+        {
+          "name": "error-context",
+          "contentType": "text/markdown",
+          "path": "C:\\Users\\User\\flytbase-ahc-swe-qa-hackathon\\qa-agent\\evidence\\test-results\\duplicate-join-detection-Q-14a74--participant-join-integrity\\error-context.md"
+        },
+        {
+          "name": "trace",
+          "contentType": "application/zip",
+          "path": "C:\\Users\\User\\flytbase-ahc-swe-qa-hackathon\\qa-agent\\evidence\\test-results\\duplicate-join-detection-Q-14a74--participant-join-integrity\\trace.zip"
+        }
+      ]
+    },
+    {
+      "scenario": "incident-workflow",
+      "expected": "Workflow completes successfully",
+      "actual": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.incident-entry').filter({ hasText: 'Smoke detected near the north entrance' }).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('.incident-entry').filter({ hasText: 'Smoke detected near the north entrance' }).first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.incident-entry').filter({ hasText: 'Smoke detected near the north entrance' }).first()\u001b[22m\n\n\n  44 | await expect(\n  45 |   page.locator(\".incident-entry\").filter({ hasText: observation }).first()\n> 46 | ).toBeVisible();\n     |   ^\n  47 |   await expect(page.getByText(\"OBSERVATION ADDED\")).toBeVisible();\n  48 | });\n  49 |\n    at C:\\Users\\User\\flytbase-ahc-swe-qa-hackathon\\qa-agent\\scenarios\\incident-workflow.spec.ts:46:3",
+      "bugDetected": false,
+      "classification": "INCONCLUSIVE",
+      "testStatus": "FAILED",
+      "durationMs": 26483,
+      "timestamp": "2026-12-20T06:49:52.276Z",
+      "attachments": [
+        {
+          "name": "screenshot",
+          "contentType": "image/png",
+          "path": "C:\\Users\\User\\flytbase-ahc-swe-qa-hackathon\\qa-agent\\evidence\\test-results\\incident-workflow-incident-ead22-icipant-submits-observation\\test-failed-1.png"
+        },
+        {
+          "name": "error-context",
+          "contentType": "text/markdown",
+          "path": "C:\\Users\\User\\flytbase-ahc-swe-qa-hackathon\\qa-agent\\evidence\\test-results\\incident-workflow-incident-ead22-icipant-submits-observation\\error-context.md"
+        },
+        {
+          "name": "trace",
+          "contentType": "application/zip",
+          "path": "C:\\Users\\User\\flytbase-ahc-swe-qa-hackathon\\qa-agent\\evidence\\test-results\\incident-workflow-incident-ead22-icipant-submits-observation\\trace.zip"
+        }
+      ]
+    },
+    {
+      "scenario": "observation-sync",
+      "expected": "Observation persisted",
+      "actual": "Observation missing",
+      "bugDetected": true,
+      "classification": "BUG_DETECTED",
+      "testStatus": "FAILED",
+      "durationMs": 173,
+      "timestamp": "2026-12-20T06:50:21.467Z",
+      "attachments": [
+        {
+          "name": "error-context",
+          "contentType": "text/markdown",
+          "path": "C:\\Users\\User\\flytbase-ahc-swe-qa-hackathon\\qa-agent\\evidence\\test-results\\observation-sync-detection-76b24-ies-observation-persistence\\error-context.md"
+        },
+        {
+          "name": "trace",
+          "contentType": "application/zip",
+          "path": "C:\\Users\\User\\flytbase-ahc-swe-qa-hackathon\\qa-agent\\evidence\\test-results\\observation-sync-detection-76b24-ies-observation-persistence\\trace.zip"
+        }
+      ]
+    }
+  ]
+}

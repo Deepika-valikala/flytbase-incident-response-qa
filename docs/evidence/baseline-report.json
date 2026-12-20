@@ -1,0 +1,60 @@
+{
+  "project": "Live Incident Response - Agentic QA",
+  "generatedAt": "2026-12-20T06:47:19.935Z",
+  "executionStartedAt": "2026-12-20T06:47:02.328Z",
+  "durationMs": 16878.292,
+  "summary": {
+    "totalScenarios": 4,
+    "passed": 4,
+    "failed": 0,
+    "detectedBugs": 0,
+    "healthyWorkflows": 4,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "scenario": "close-incident",
+      "expected": "closed",
+      "actual": "closed",
+      "bugDetected": false,
+      "classification": "HEALTHY",
+      "testStatus": "PASSED",
+      "durationMs": 157,
+      "timestamp": "2026-12-20T06:47:02.996Z",
+      "attachments": []
+    },
+    {
+      "scenario": "duplicate-join",
+      "expected": "1 participant(s)",
+      "actual": "1 participant(s)",
+      "bugDetected": false,
+      "classification": "HEALTHY",
+      "testStatus": "PASSED",
+      "durationMs": 65,
+      "timestamp": "2026-12-20T06:47:03.201Z",
+      "attachments": []
+    },
+    {
+      "scenario": "incident-workflow",
+      "expected": "Workflow completes successfully",
+      "actual": "Test completed successfully",
+      "bugDetected": false,
+      "classification": "HEALTHY",
+      "testStatus": "PASSED",
+      "durationMs": 14702,
+      "timestamp": "2026-12-20T06:47:03.281Z",
+      "attachments": []
+    },
+    {
+      "scenario": "observation-sync",
+      "expected": "Observation persisted",
+      "actual": "Observation persisted",
+      "bugDetected": false,
+      "classification": "HEALTHY",
+      "testStatus": "PASSED",
+      "durationMs": 243,
+      "timestamp": "2026-12-20T06:47:18.709Z",
+      "attachments": []
+    }
+  ]
+}

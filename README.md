@@ -1,196 +1,293 @@
-# FlytBase Cockpit
+# Live Incident Response & Agentic QA System
 
-A small drone cockpit that runs on your laptop with one command. It has a live
-map with docks and drones, a telemetry panel, a video feed, and a simulator that
-produces all of the data. You build your feature on top of it.
+## Overview
 
-Everything runs in Docker. You do not need Node, npm or any account or API key.
+An extension of the FlytBase drone cockpit starter kit that enables incident coordination, participant collaboration, persistent incident history, automated quality assurance and AI-assisted defect analysis.
 
-Two pages:
+The project consists of two integrated systems:
 
-| URL | Page | Use it for |
-|---|---|---|
-| http://localhost:4010 | **Cockpit** | The app you extend. Map, telemetry, video. |
-| http://localhost:4000/dashboard | **Control panel** | Add drones, take off, land, video on/off. Faults are tucked away at the bottom. |
+- **Live Incident Response:** Incident creation, participant joining, observation sharing, incident closure and historical event tracking.
+- **Agentic QA System:** Independent automated testing, configurable fault injection, evidence collection and Gemini-powered defect analysis through an interactive dashboard.
 
-This page gets you running and through your first change. The control API,
-fault injection and socket protocol are in [docs/reference.md](docs/reference.md).
-If you are an AI coding agent, also read [AGENTS.md](AGENTS.md).
+## Features
 
----
+### Incident Response Application
 
-## 1. Prerequisites
+- Create and manage incidents.
+- Invite participants using incident-specific join tokens.
+- Join incidents without creating permanent user accounts.
+- Submit observations using participant access tokens.
+- View incident observations and event timelines.
+- Close incidents.
+- Persist incident data across backend restarts.
+- Integrate with the existing drone monitoring cockpit.
 
-You need four things on the machine. Nothing else.
+### QA System
 
-| Need | Details |
+- Independent Playwright test execution.
+- Three configurable fault injection switches.
+- Automated expected-versus-actual behavior verification.
+- Classification of healthy workflows, confirmed defects and inconclusive failures.
+- Interactive QA monitoring dashboard.
+- Gemini-powered severity assessment, probable root cause analysis and regression test recommendations.
+- Reproducible JSON execution reports.
+
+## Technology Stack
+
+| Component | Technology |
 |---|---|
-| **Docker** | macOS: Docker Desktop. Windows: Docker Desktop with the WSL2 backend enabled. Linux: Docker Engine plus the `docker compose` plugin, and your user in the `docker` group (or prefix commands with `sudo`). Start Docker before the next step. |
-| **Git** | To clone the repo. |
-| **Internet** | For the first image build and for map tiles. Everything else runs locally. |
-| **Free ports** | 4000, 4010, 8554, 8889 and 8189 (udp and tcp). |
+| Frontend | React, TypeScript, Vite |
+| Backend | Node.js, Express |
+| Drone monitoring | Existing FlytBase simulator, Socket.IO, Cesium |
+| Persistence | JSON file storage |
+| Automated testing | Playwright |
+| QA orchestration | Node.js, TypeScript |
+| AI analysis | Google Gemini 3.5 Flash-Lite |
+| Infrastructure | Docker Compose |
 
-Not needed: Node, npm, accounts, API keys.
+## Architecture
 
-Check Docker is ready:
+```mermaid
+flowchart TD
+    U[Incident Participants] --> F[React Cockpit]
+    F --> B[Express Backend]
+    B --> D[Persistent Incident Repository]
+    B --> S[Drone Simulator]
 
-```bash
-docker compose version
+    Q[QA Dashboard] --> R[QA Runner]
+    Q --> I[Fault Injection Controller]
+    I --> B
+
+    R --> P[Playwright Scenarios]
+    P --> F
+    P --> B
+    P --> E[Execution Evidence]
+    E --> C[Deterministic Report Generator]
+    C --> A[Gemini Analysis Agent]
+    C --> Q
+    A --> Q
 ```
 
-## 2. Run it
+The testing scenarios independently evaluate observable application behavior. They do not read the fault injection switches.
 
-```bash
-git clone https://github.com/FlytBaseAILabs/flytbase-ahc-swe-qa-hackathon.git
-cd flytbase-ahc-swe-qa-hackathon
-docker compose watch
-```
+Deterministic assertions establish whether a defect is confirmed. Gemini analyzes the resulting evidence without overriding test classifications.
 
-The first run builds the images and takes a few minutes. When the log says
-`Watch enabled`, open http://localhost:4010. Leave that terminal running: it
-also syncs your code edits into the containers (section 5). Stop with `Ctrl+C`.
+## Project Structure
 
-Have Node 20 and prefer running without Docker? See [Running without Docker](#running-without-docker).
-
-## 3. Check it works
-
-You should see all three of these within about 30 seconds:
-
-1. The badge in the top bar says **socket connected**.
-2. Four drones (**Drone 1** to **Drone 4**), each with its dock, are in the device list and on the map. Select one; battery,
-   altitude and speed in the telemetry panel have numbers, not dashes.
-3. The video tile plays a looping aerial clip and its label says **live**. Each
-   drone plays a different clip, so switching drones changes the footage.
-
-Now open the control panel at http://localhost:4000/dashboard in a second tab and press
-**Take off** on Drone 1. In the cockpit the status pill goes
-`taking_off` → `in_flight`, the drone climbs to 30 m and flies at 10 m/s in a
-straight line, drawing a track on the map. Press **Land** to bring it down
-where it is.
-
-If any step fails, see [Troubleshooting](#7-troubleshooting).
-
-## 4. Your first change
-
-Keep `docker compose watch` running and the cockpit open. Three steps, each
-smaller than the last one looks.
-
-**Step 1: change a label (30 seconds).** Open
-`frontend/src/pages/CockpitPage.tsx` and change the text `FlytBase Cockpit` in
-the header to anything. Save. The browser tab updates without a reload.
-
-**Step 2: show a value that already arrives (2 minutes).** The battery payload
-carries a `temperature` that the panel does not show. Open
-`frontend/src/components/TelemetryPanel.tsx`, find the `rows` array and add:
-
-```ts
-{ label: 'Battery temp', value: fmt(drone?.battery?.temperature, '°C', 0), testid: 'telemetry-battery-temp' },
-```
-
-Save. A new row shows `30 °C`. Everything the simulator sends is already in
-the store as `data[deviceId][attribute]`; a panel just reads it.
-
-**Step 3: add a value end to end (5 minutes).** Add a link-quality percentage
-to the heartbeat. Three files, one line each:
-
-1. `protocol/src/index.ts`, in `HeartbeatPayload` (optional, because docks send heartbeats too):
-   ```ts
-   link_quality?: number;
-   ```
-2. `simulator/src/drone.ts`, replace the `return` line inside `heartbeat()`:
-   ```ts
-   const away = distanceM(this.home, { latitude: this.latitude, longitude: this.longitude });
-   return { connected: true, system_time: now, device_heartbeat_timestamp: now, link_quality: Math.max(0, Math.round(100 - away / 50)) };
-   ```
-3. `frontend/src/components/TelemetryPanel.tsx`, in `rows`:
-   ```ts
-   { label: 'Link', value: fmt(drone?.heartbeat?.link_quality, '%', 0), testid: 'telemetry-link' },
-   ```
-
-Save all three. The simulator and backend containers restart (a second or
-two), the panel shows `Link 100 %`, and it drops as the drone flies away from
-its dock. That is the whole pattern: type it in `protocol`, produce it in
-`simulator`, read it in `frontend`. Commands, faults and new panels follow the
-same three-file shape; see [Where to add things](docs/reference.md#where-to-add-things).
-
-## 5. Editing code
-
-Save the file. That is all.
-
-| You change | What happens |
-|---|---|
-| `frontend/src/**` | Browser updates in place, no reload |
-| `backend/src/**` | Backend container restarts, 1 to 2 s |
-| `simulator/src/**` | Simulator container restarts, 1 to 2 s |
-| `protocol/src/**` | All three above |
-| a `package.json` | That image is rebuilt, about a minute |
-
-Useful commands:
-
-```bash
-docker compose logs -f backend               # logs of one service
-docker compose up --build                    # run without file syncing
-docker compose -f docker-compose.yml up --build   # production-style images (static frontend behind nginx)
-docker compose down                          # stop everything
-```
-
-## 6. What is in the repo
-
-```
+```text
 flytbase-ahc-swe-qa-hackathon/
-├── frontend/       Cockpit UI. React 18 + Vite + Cesium. Served by nginx on :4010.
-├── backend/        Express + socket.io on :4000. Fans telemetry out to browsers,
-│                   exposes the control API, serves the control panel.
-├── simulator/      Drone and dock state machines. Publishes telemetry to the backend.
-├── video/          MediaMTX. Streams one of four bundled clips per drone over WebRTC (WHEP) on :8889.
-├── protocol/       TypeScript types shared by all of the above: topics, payloads, commands.
-├── docs/reference.md  Control API, faults, socket protocol, where to add things.
+├── backend/
+│   └── src/
+│       └── incidents/
+│           ├── incident.repository.ts
+│           ├── incident.routes.ts
+│           └── bug-switches.ts
+├── frontend/
+│   └── src/
+│       ├── components/
+│       │   └── IncidentPanel.tsx
+│       └── pages/
+│           ├── CockpitPage.tsx
+│           └── QADashboard.tsx
+├── qa-agent/
+│   ├── scenarios/
+│   ├── evidence/
+│   └── src/
+│       ├── runner.ts
+│       ├── generate-report.ts
+│       └── analysis-agent.ts
+├── docs/
+│   └── evidence/
+├── simulator/
+├── protocol/
 ├── docker-compose.yml
-└── .env.example    Every setting, with its default.
+├── playwright.config.ts
+└── README.md
 ```
 
-How data flows:
+## Installation and Setup
 
-```
- Browser :4010            Backend :4000                    Simulator (internal :4100)
-┌──────────────┐ socket.io ┌──────────────┐ socket.io /sim ┌──────────────────┐
-│ Cockpit      │◄─────────►│ Express +    │◄──────────────│ N docks + drones │
-│ React+Cesium │           │ socket.io    │  HTTP control  │ takeoff / land   │
-└──────────────┘           │ + dashboard  │───────────────►│ fixed heading    │
-       │ WebRTC (WHEP)     └──────┬───────┘                └──────────────────┘
-       ▼                          │ MediaMTX API
-┌──────────────┐                  ▼
-│ Video :8889  │◄─────── one looping clip stream per drone (ffmpeg inside MediaMTX)
-└──────────────┘
-```
+### Prerequisites
 
-Each folder has its own README with more detail.
+- Node.js 20 or later
+- npm
+- Docker Desktop
+- Git
+- Gemini API key for optional AI analysis
 
-## 7. Troubleshooting
-
-| Symptom | Cause and fix |
-|---|---|
-| Map is black or blank | Tiles need internet. Try `MAP_TILES=osm` in `.env`. |
-| Video tile says `off` | `docker compose logs video backend`. Start it from the control panel. |
-| Video stays black on Windows | Docker Desktop needs WSL2. Ports 8889 and 8189 (udp and tcp) must be free. |
-| Windows: `frontend` restarts with `99-cockpit-config.sh: not found` | The clone has CRLF line endings. Pull the latest `main` (it ships `.gitattributes` and a Dockerfile fix) and run `docker compose build --no-cache frontend`. |
-| Badge says `socket disconnected` | Backend not up yet. `curl localhost:4000/api/health`. |
-| Port 4010 or 4000 already in use | Change `ports:` in `docker-compose.yml` and `API_URL` in `.env`. |
-| Changes not showing up | Use `docker compose watch`, not `up`. Or rebuild that service: `docker compose up --build -d frontend`. |
-| Everything is weird | `docker compose down && docker compose up --build`. Nothing persists between restarts. |
-
-## Running without Docker
-
-If you already have Node 20, the backend, simulator and frontend can run with
-npm. Only the video server stays in Docker.
+### 1. Install dependencies
 
 ```bash
 npm install
-docker compose up -d video
-npm run dev
+npx playwright install chromium
 ```
 
-`npm run dev` starts all three with colour-coded logs. The cockpit is then on
-http://localhost:5173 and the control panel on http://localhost:4000/dashboard.
-Hot reload works the same way. If the video tile says `off`, the video
-container is not running.
+### 2. Start backend infrastructure
+
+Ensure Docker Desktop is running.
+
+```bash
+docker compose up -d --build backend simulator video
+```
+
+Verify backend health:
+
+```text
+http://localhost:4000/api/health
+```
+
+### 3. Start the frontend
+
+Open a separate terminal:
+
+```bash
+npm run dev:frontend
+```
+
+### 4. Configure Gemini
+
+Create `qa-agent/.env`:
+
+```env
+GEMINI_API_KEY=your_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+The API key is excluded from version control. Deterministic QA testing does not require Gemini.
+
+### 5. Start the QA Runner
+
+Open another terminal:
+
+```bash
+npx tsx qa-agent/src/runner.ts
+```
+
+### Application URLs
+
+| Service | URL |
+|---|---|
+| Incident Response Cockpit | http://localhost:5173 |
+| QA Dashboard | http://localhost:5173/qa |
+| Backend API | http://localhost:4000 |
+| QA Runner | http://localhost:4200 |
+
+Keep the frontend, backend infrastructure and QA Runner running during testing.
+
+## Automated Test Scenarios
+
+| Scenario | Verification |
+|---|---|
+| Incident workflow | End-to-end incident creation, joining and observation submission |
+| Duplicate participant join | A single join request creates exactly one participant |
+| Observation persistence | A successfully submitted observation is persisted |
+| Incident closure | A successful closure changes the incident status to closed |
+
+Run tests directly:
+
+```bash
+npx playwright test
+```
+
+## Fault Injection
+
+Three independently configurable defects are implemented:
+
+| Defect | Injected behavior |
+|---|---|
+| Duplicate Participant Join | One join request creates two participant records |
+| Observation Sync Failure | The API accepts an observation without persisting it |
+| Incident Closure Failure | The API reports successful closure without updating the incident status |
+
+Fault injection is intended exclusively for local development and QA experimentation.
+
+## Reproducing the Experiments
+
+### Healthy baseline
+
+1. Open the QA Dashboard.
+2. Select Reset All Bugs.
+3. Select Run QA Tests.
+4. Verify that all four scenarios pass.
+5. Optionally select Analyze with AI.
+
+### Fault-injected execution
+
+1. Enable all three fault switches.
+2. Select Run QA Tests.
+3. Inspect expected and actual behavior.
+4. Verify that three defects are confirmed.
+5. Select Analyze with AI to obtain diagnostic recommendations.
+
+### Recovery verification
+
+1. Reset all fault switches.
+2. Run the QA tests again.
+3. Verify that the tested workflows return to healthy behavior.
+
+## Experimental Results
+
+| Metric | Healthy baseline | Fault-injected run |
+|---|---:|---:|
+| Total scenarios | 4 | 4 |
+| Passed | 4 | 0 |
+| Failed | 0 | 4 |
+| Confirmed defects | 0 | 3 |
+| Healthy workflows | 4 | 0 |
+| Inconclusive | 0 | 1 |
+
+All three intentionally injected defects were detected. The end-to-end workflow also failed during the fault-injected execution and was classified as inconclusive rather than counted as an additional confirmed defect.
+
+The measured detection rate was 100% for these three injected defects. This does not imply complete software defect coverage.
+
+## AI Analysis
+
+The Gemini analysis agent receives selected, normalized execution evidence and generates:
+
+- Defect descriptions and severity assessments.
+- Supporting expected-versus-actual evidence.
+- Probable root cause hypotheses.
+- User and operational impact.
+- Recommended fixes.
+- Suggested regression tests.
+- Testing limitations and recommended next actions.
+
+AI analysis is separated from deterministic verification. AI-generated root causes require independent confirmation.
+
+## Evidence
+
+Preserved experiment reports are available in `docs/evidence/`:
+
+- `baseline-report.json`
+- `baseline-ai-analysis.json`
+- `faulty-report.json`
+- `faulty-ai-analysis.json`
+
+Generated runtime reports and Playwright artifacts are stored locally in `qa-agent/evidence/`.
+
+## Security and Limitations
+
+- Incident invitations use generated join tokens.
+- Observation submission requires participant-specific access credentials.
+- API keys are stored in environment variables.
+- The AI agent receives selected evidence rather than raw traces or credentials.
+- Owner authorization and incident-level read access controls require further development.
+- Fault injection endpoints are intended for local testing and are not production-secured.
+- JSON persistence is suitable for this prototype but not distributed production workloads.
+- Test coverage is limited to four predefined scenarios.
+- AI currently performs evidence analysis and recommendations rather than autonomous test generation.
+- Comprehensive network degradation testing, mobile usability, advanced map collaboration and multi-user synchronization remain future work.
+
+## Future Improvements
+
+- Goal-driven AI test planning and bounded autonomous execution.
+- Expanded concurrency, authorization and network resilience testing.
+- PostgreSQL-backed incident and event storage.
+- Secure incident-scoped authorization.
+- Real-time participant collaboration and freshness indicators.
+- Automated regression testing and CI integration.
+- Improved evidence visualization and historical test reporting.
+
+## Acknowledgements
+
+Built on the FlytBase Agentic Development and Testing hiring assignment starter kit. The original drone simulator and cockpit infrastructure are retained, with additional incident management and QA capabilities implemented for this assignment.
