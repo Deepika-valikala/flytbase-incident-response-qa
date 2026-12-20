@@ -224,7 +224,22 @@ Fault injection is intended exclusively for local development and QA experimenta
 1. Reset all fault switches.
 2. Run the QA tests again.
 3. Verify that the tested workflows return to healthy behavior.
+### Network Resilience Testing
 
+An additional automated Playwright scenario verifies socket disconnection and automatic recovery using the starter kit's environment fault injection API.
+
+The scenario:
+
+1. Establishes a healthy socket connection.
+2. Injects a temporary socket-refuse fault.
+3. Verifies that the frontend no longer reports a connected state.
+4. Captures screenshot evidence of the reconnecting state.
+5. Removes the environment fault.
+6. Verifies automatic reconnection without reloading the page.
+
+The standalone scenario passed in 11.6 seconds.
+
+This extends testing coverage to real-time connection status, network interruption and recovery under Level 3. Individual telemetry freshness and video freshness verification remain future work.
 ## Experimental Results
 
 | Metric | Healthy baseline | Fault-injected run |
