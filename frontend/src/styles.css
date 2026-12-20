@@ -592,3 +592,39 @@ h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacin
   line-height: 1.8;
   font-size: 14px;
 }
+/* Compact scrollable incident list */
+.incident-list {
+  max-height: 240px;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;
+  flex-shrink: 0;
+}
+
+.incident-list > h3 {
+  position: sticky;
+  top: 0;
+  background: #1e1e1e;
+  padding: 8px 0;
+  margin-top: 0;
+  z-index: 2;
+}
+
+.incident-list .incident-row {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.incident-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.incident-list::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 6px;
+}
+
+.incident-list::-webkit-scrollbar-track {
+  background: transparent;
+}
